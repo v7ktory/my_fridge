@@ -12,6 +12,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.RestaurantMenu
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import com.example.testing.presentation.screens.favorite_dishes.FavoriteDishesViewModel
+import com.example.testing.presentation.screens.favorite_dishes.FavoriteDishesUiState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -37,9 +42,12 @@ import com.example.testing.presentation.components.glassBackgroundColor
 @Composable
 fun DishSuggestionsScreen(
     onBack: () -> Unit,
+    onOpenFavorites: () -> Unit,
+    favoritesViewModel: FavoriteDishesViewModel = hiltViewModel(),
     viewModel: DishSuggestionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val favorites by favoritesViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.isLoadingProducts, state.dishes.isEmpty()) {
         if (!state.isLoadingProducts && state.dishes.isEmpty() && !state.isGenerating) {
@@ -51,13 +59,16 @@ fun DishSuggestionsScreen(
         topBar = {
             AppTopBar(
                 title = "Возможные блюда",
-                onBackClick = onBack
+                onBackClick = onBack,
+                onFavoritesClick = onOpenFavorites
             )
         },
         containerColor = glassBackgroundColor()
     ) { innerPadding ->
         DishSuggestionsContent(
             state = state,
+            favorites = favorites,
+            onFavoriteClick = { dish -> favoritesViewModel.setFavorite(dish, dish !in favorites.dishes) },
             onGenerateClick = viewModel::generateSuggestions,
             modifier = Modifier.padding(innerPadding)
         )
@@ -67,6 +78,8 @@ fun DishSuggestionsScreen(
 @Composable
 private fun DishSuggestionsContent(
     state: DishSuggestionsUiState,
+    favorites: FavoriteDishesUiState,
+    onFavoriteClick: (DishSuggestion) -> Unit,
     onGenerateClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -115,6 +128,7 @@ private fun DishSuggestionsContent(
         }
 
         state.errorMessage?.let { ErrorMessage(text = it) }
+        favorites.errorMessage?.let { ErrorMessage(text = it) }
 
         when {
             state.isLoadingProducts || state.isGenerating -> Column(
@@ -136,10 +150,14 @@ private fun DishSuggestionsContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(
-                    items = state.dishes,
-                    key = { it.title }
+                    items = state.dishes
                 ) { dish ->
-                    DishSuggestionCard(dish = dish)
+                    DishSuggestionCard(
+                        dish = dish,
+                        isFavorite = dish in favorites.dishes,
+                        favoriteEnabled = !favorites.isLoading && dish !in favorites.pending,
+                        onFavoriteClick = { onFavoriteClick(dish) }
+                    )
                 }
             }
         }
@@ -147,7 +165,12 @@ private fun DishSuggestionsContent(
 }
 
 @Composable
-private fun DishSuggestionCard(dish: DishSuggestion) {
+fun DishSuggestionCard(
+    dish: DishSuggestion,
+    isFavorite: Boolean,
+    favoriteEnabled: Boolean,
+    onFavoriteClick: () -> Unit
+) {
     GlassSurface(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = dish.title,
@@ -158,6 +181,16 @@ private fun DishSuggestionCard(dish: DishSuggestion) {
             text = dish.description,
             style = MaterialTheme.typography.bodyMedium
         )
+        OutlinedButton(onClick = onFavoriteClick, enabled = favoriteEnabled) {
+            Icon(
+                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                contentDescription = null
+            )
+            Text(
+                text = if (isFavorite) "Удалить из избранного" else "В избранное",
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
         DishInfoLine(label = "Использовать", values = dish.usedProducts)
         if (dish.missingProducts.isNotEmpty()) {
             DishInfoLine(label = "Докупить", values = dish.missingProducts)

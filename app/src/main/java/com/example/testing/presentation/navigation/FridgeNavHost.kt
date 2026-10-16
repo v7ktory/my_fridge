@@ -1,6 +1,7 @@
 package com.example.testing.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import com.example.testing.presentation.screens.favorite_dishes.FavoriteDishesScreen
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,6 +32,7 @@ fun FridgeNavHost() {
                 onOpenShoppingList = {
                     navController.navigate(AppRoutes.SHOPPING_LIST)
                 },
+                onOpenFavorites = { navController.navigate(AppRoutes.FAVORITE_DISHES) },
                 onOpenDishSuggestions = {
                     navController.navigate(AppRoutes.DISH_SUGGESTIONS)
                 }
@@ -69,9 +71,14 @@ fun FridgeNavHost() {
             )
         }
 
+        composable(AppRoutes.FAVORITE_DISHES) {
+            FavoriteDishesScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(AppRoutes.DISH_SUGGESTIONS) {
             DishSuggestionsScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onOpenFavorites = { navController.navigate(AppRoutes.FAVORITE_DISHES) }
             )
         }
     }

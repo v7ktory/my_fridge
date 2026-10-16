@@ -49,6 +49,7 @@ fun ProductsScreen(
     onOpenAddProduct: () -> Unit,
     onOpenShoppingList: () -> Unit,
     onOpenDishSuggestions: () -> Unit,
+    onOpenFavorites: () -> Unit,
     viewModel: ProductsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -66,7 +67,8 @@ fun ProductsScreen(
 
     ProductsContent(
         state = state,
-        onEvent = viewModel::onEvent
+        onEvent = viewModel::onEvent,
+        onOpenFavorites = onOpenFavorites
     )
 }
 
@@ -74,12 +76,14 @@ fun ProductsScreen(
 @Composable
 private fun ProductsContent(
     state: ProductsUiState,
-    onEvent: (ProductsEvent) -> Unit
+    onEvent: (ProductsEvent) -> Unit,
+    onOpenFavorites: () -> Unit
 ) {
     Scaffold(
         topBar = {
             AppTopBar(
                 title = "Мой холодильник",
+                onFavoritesClick = onOpenFavorites,
                 onDishSuggestionsClick = { onEvent(ProductsEvent.OnDishSuggestionsClicked) },
                 onShoppingClick = { onEvent(ProductsEvent.OnShoppingListClicked) }
             )

@@ -1,5 +1,6 @@
 package com.example.testing.di
 
+import com.example.testing.data.local.dao.FavoriteDishDao
 import android.content.Context
 import androidx.room.Room
 import com.example.testing.data.local.dao.ProductDao
@@ -23,8 +24,11 @@ object DatabaseModule {
             context,
             FridgeDatabase::class.java,
             "home_fridge.db"
-        ).build()
+        ).addMigrations(FridgeDatabase.MIGRATION_1_2).build()
     }
+
+    @Provides
+    fun provideFavoriteDishDao(database: FridgeDatabase): FavoriteDishDao = database.favoriteDishDao()
 
     @Provides
     fun provideProductDao(database: FridgeDatabase): ProductDao = database.productDao()

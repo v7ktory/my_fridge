@@ -1,5 +1,7 @@
 package com.example.testing.di
 
+import com.example.testing.data.repository.FavoriteDishRepositoryImpl
+import com.example.testing.domain.repository.FavoriteDishRepository
 import com.example.testing.data.repository.GeminiDishSuggestionRepositoryImpl
 import com.example.testing.data.repository.ProductRepositoryImpl
 import com.example.testing.data.repository.ShoppingRepositoryImpl
@@ -15,6 +17,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindFavoriteDishRepository(impl: FavoriteDishRepositoryImpl): FavoriteDishRepository
 
     @Binds
     @Singleton

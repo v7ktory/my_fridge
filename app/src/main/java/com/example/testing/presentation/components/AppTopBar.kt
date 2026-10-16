@@ -2,6 +2,7 @@ package com.example.testing.presentation.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -20,7 +21,8 @@ fun AppTopBar(
     title: String,
     onBackClick: (() -> Unit)? = null,
     onDishSuggestionsClick: (() -> Unit)? = null,
-    onShoppingClick: (() -> Unit)? = null
+    onShoppingClick: (() -> Unit)? = null,
+    onFavoritesClick: (() -> Unit)? = null
 ) {
     CenterAlignedTopAppBar(
         title = {
@@ -45,6 +47,11 @@ fun AppTopBar(
             }
         },
         actions = {
+            if (onFavoritesClick != null) {
+                IconButton(onClick = onFavoritesClick) {
+                    Icon(Icons.Default.Favorite, contentDescription = "Избранные блюда")
+                }
+            }
             if (onDishSuggestionsClick != null) {
                 IconButton(onClick = onDishSuggestionsClick) {
                     Icon(

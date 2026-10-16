@@ -1,6 +1,7 @@
 package com.example.testing.presentation.navigation
 
 object AppRoutes {
+    const val FAVORITE_DISHES = "favorite_dishes"
     const val PRODUCTS = "products"
     const val PRODUCT_DETAILS = "product_details/{productId}"
     const val ADD_EDIT_PRODUCT = "add_edit_product?productId={productId}"
