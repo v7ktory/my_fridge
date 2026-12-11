@@ -64,7 +64,7 @@ fun ShoppingListScreen(
 }
 
 @Composable
-private fun ShoppingListContent(
+internal fun ShoppingListContent(
     state: ShoppingListUiState,
     onEvent: (ShoppingListEvent) -> Unit,
     modifier: Modifier = Modifier

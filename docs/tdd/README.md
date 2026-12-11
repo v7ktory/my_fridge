@@ -39,3 +39,38 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 (5 новых и 1 существующий).
 При первом запуске исправлено ошибочное ожидание теста: буква «к» есть
 и в «Молоко», и в «Кефир». Это исправление тестовых данных, не TDD Red.
+
+### Три интеграционных теста data – domain – view
+
+Файл: `app/src/androidTest/java/com/example/testing/shopping/ShoppingLayersIntegrationTest.kt`.
+
+1. Добавление через ViewModel: нормализация полей, запись Room, обновление UI state.
+2. Отметка «куплено»: сохранение изменения в Room и новое состояние представления.
+3. Удаление купленного: сохранение некупленных записей в базе и представлении.
+
+Используются настоящие DAO, мапперы, репозиторий, use cases и ViewModel.
+Проверяются и записи БД, и состояние, которое читает Compose.
+Ожидание основано на Flow с таймаутом, без задержек `sleep`.
+После теста очищается ViewModelStore и закрывается отдельная база.
+
+### Два UI-теста
+
+Файл: `app/src/androidTest/java/com/example/testing/shopping/ShoppingListUiTest.kt`.
+
+1. Нажатие «Добавить» без названия показывает ошибку и пустой список.
+2. Ввод названия и количества, нажатие «Добавить» отображают новую покупку
+   и очищают форму.
+
+Compose-тесты взаимодействуют с настоящими элементами экрана, ViewModel
+и отдельной Room-базой. `ShoppingListContent` получил видимость `internal`
+для запуска содержимого экрана без Hilt-навигации.
+
+Проверка:
+
+```sh
+./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest
+```
+
+Результат: **BUILD SUCCESSFUL**, 6 JVM-тестов и 9 инструментальных тестов
+на Medium Phone, Android 16 (API 36). Из инструментальных 5 добавлены в этой
+работе, 4 существовали ранее.
