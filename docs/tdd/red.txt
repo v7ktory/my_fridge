@@ -1,0 +1,17 @@
+Command:
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:testDebugUnitTest --tests com.example.testing.domain.ProductNoteSearchTest
+
+Actual output excerpt (routine Gradle tasks omitted):
+> Task :app:testDebugUnitTest FAILED
+
+ProductNoteSearchTest > findsProductByNoteIgnoringQueryCaseAndOuterSpaces FAILED
+    java.lang.AssertionError at ProductNoteSearchTest.kt:25
+
+ProductNoteSearchTest > noteMatchesRespectCategoryAndSortOrder FAILED
+    java.lang.AssertionError at ProductNoteSearchTest.kt:35
+
+3 tests completed, 2 failed
+
+BUILD FAILED in 2s
+33 actionable tasks: 4 executed, 29 up-to-date
+Exit code: 1
