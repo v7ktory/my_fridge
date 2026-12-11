@@ -13,20 +13,23 @@ class SearchAndFilterProductsUseCase @Inject constructor() {
         selectedCategory: ProductCategory?,
         sortMode: ProductSortMode
     ): List<Product> {
-        val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
+        val locale = Locale.getDefault()
+        val normalizedQuery = searchQuery.trim().lowercase(locale)
         val filtered = products.filter { product ->
-            val matchesQuery = normalizedQuery.isBlank() ||
-                product.name.lowercase(Locale.getDefault()).contains(normalizedQuery) ||
-                product.note?.lowercase(Locale.getDefault())?.contains(normalizedQuery) == true
             val matchesCategory = selectedCategory == null || product.category == selectedCategory
-            matchesQuery && matchesCategory
+            matchesCategory && product.matchesQuery(normalizedQuery, locale)
         }
         return when (sortMode) {
             ProductSortMode.EXPIRATION_DATE -> filtered.sortedBy { it.expirationDate }
             ProductSortMode.QUANTITY -> filtered.sortedWith(
-                compareBy<Product> { it.quantity }.thenBy { it.name.lowercase(Locale.getDefault()) }
+                compareBy<Product> { it.quantity }.thenBy { it.name.lowercase(locale) }
             )
-            ProductSortMode.NAME -> filtered.sortedBy { it.name.lowercase(Locale.getDefault()) }
+            ProductSortMode.NAME -> filtered.sortedBy { it.name.lowercase(locale) }
         }
     }
+
+    private fun Product.matchesQuery(query: String, locale: Locale): Boolean =
+        query.isBlank() ||
+            name.lowercase(locale).contains(query) ||
+            note?.lowercase(locale)?.contains(query) == true
 }

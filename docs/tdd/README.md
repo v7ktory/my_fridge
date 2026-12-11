@@ -102,3 +102,36 @@ Compose-тесты взаимодействуют с настоящими эле
 Команда: `./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest`.
 Результат: **BUILD SUCCESSFUL**, все 9 JVM-тестов (включая 3 TDD-теста)
 и 9 инструментальных тестов прошли. Вывод: [green.txt](green.txt).
+
+### Refactor
+
+Проверка текстового совпадения вынесена в приватную функцию `Product.matchesQuery`.
+Категория проверяется отдельно. `Locale.getDefault()` вычисляется один раз
+на вызов и одинаково используется при поиске и сортировке. Контракт не изменён.
+
+Финальная проверка:
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest
+git diff --check
+```
+
+Результат: APK собран, все **18 тестов** прошли, ошибок форматирования diff нет.
+Вывод: [refactor.txt](refactor.txt).
+
+## Последовательность коммитов
+
+| Этап | Коммит |
+| --- | --- |
+| Задание, промпт и план | `178340d` |
+| Пять domain unit-тестов | `7a8fab0` |
+| Три интеграционных и два UI-теста | `1251cfc` |
+| Red: выполненные падающие тесты, без реализации | `90c68dd` |
+| Green: реализация и успешная проверка | `b4af1f1` |
+| Refactor и финальная проверка | коммит `refactor: isolate product text matching after green tests` |
+
+Для воспроизведения Red можно открыть коммит `90c68dd` в отдельном worktree
+и выполнить команду из `red.txt` с настроенным Android SDK.
+Автоматические HTML-отчёты после запуска находятся в
+`app/build/reports/tests/testDebugUnitTest/` и
+`app/build/reports/androidTests/connected/`.
