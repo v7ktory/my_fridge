@@ -1,0 +1,14 @@
+Command:
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest
+
+Actual output excerpt (routine Gradle tasks omitted):
+> Task :app:testDebugUnitTest
+Starting 9 tests on Medium_Phone(AVD) - 16
+Finished 9 tests on Medium_Phone(AVD) - 16
+> Task :app:connectedDebugAndroidTest
+
+BUILD SUCCESSFUL in 40s
+84 actionable tasks: 16 executed, 68 up-to-date
+Exit code: 0
+
+JUnit reports: 9 JVM tests, 0 failures; 9 instrumented tests, 0 failures.

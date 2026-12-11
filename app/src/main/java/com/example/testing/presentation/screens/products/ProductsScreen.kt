@@ -119,6 +119,7 @@ private fun ProductsContent(
                     capitalization = KeyboardCapitalization.None
                 ),
                 label = { Text("Поиск") },
+                placeholder = { Text("Название или заметка") },
                 shape = MaterialTheme.shapes.large,
                 leadingIcon = {
                     Icon(

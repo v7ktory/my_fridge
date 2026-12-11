@@ -16,7 +16,8 @@ class SearchAndFilterProductsUseCase @Inject constructor() {
         val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
         val filtered = products.filter { product ->
             val matchesQuery = normalizedQuery.isBlank() ||
-                product.name.lowercase(Locale.getDefault()).contains(normalizedQuery)
+                product.name.lowercase(Locale.getDefault()).contains(normalizedQuery) ||
+                product.note?.lowercase(Locale.getDefault())?.contains(normalizedQuery) == true
             val matchesCategory = selectedCategory == null || product.category == selectedCategory
             matchesQuery && matchesCategory
         }
